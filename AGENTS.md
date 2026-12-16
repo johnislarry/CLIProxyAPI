@@ -3,6 +3,7 @@
 Go 1.26+ proxy server providing OpenAI/Gemini/Claude/Codex compatible APIs with OAuth and round-robin load balancing.
 
 ## Fork workflow
+- Before working on the hub, read [the Codex hub guide](docs/codex-hub.md) and, when available, `docs/local/deployment.md`. Keep `docs/local/` untracked.
 - The working repository is https://github.com/johnislarry/CLIProxyAPI (`origin`). Use https://github.com/router-for-me/CLIProxyAPI (`upstream`) for syncing and comparison.
 - For every completed repository change, run the relevant checks, commit the task files on a topic branch, push to the fork, and open or update a pull request against the fork's `main` without waiting for a separate request. Reuse the task PR for follow-up fixes. Read-only investigations need no PR.
 - Explicitly target the fork when creating a PR, for example `gh pr create --repo johnislarry/CLIProxyAPI --base main --head "$(git branch --show-current)"`. Preserve hooks and exclude unrelated edits, build outputs, and local configuration.
