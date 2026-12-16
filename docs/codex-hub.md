@@ -1,6 +1,6 @@
 # A private Codex hub for T3 Code
 
-Select **Codex Proxy** in a new T3 Code thread to use the hub. Choose **Codex** to use the original direct sign-in. Both routes use the same subscription and share its allowance. Each has a separate Codex home, so start a fresh thread when comparing them.
+Start a new T3 Code thread with **Codex Proxy** to use the hub. Choose **Codex** for a direct connection. Both use the same subscription and share the same local skills, plugins, MCP registrations and instructions on each machine.
 
 ## Theo's guide
 
@@ -14,12 +14,20 @@ Theo runs one always-on machine that holds the provider logins. His other comput
 | --- | --- |
 | Hub | One Codex OAuth login. The hub refreshes its own grant. The direct CLI login stays independent. |
 | Network | CLIProxyAPI binds to `127.0.0.1:8317`. Tailscale Serve provides private HTTPS to other devices. The local client uses loopback. |
-| T3 Code | **Codex Proxy** uses **Use existing CLI** with `CODEX_HOME=~/.codex-hub`. Configure it on the machine running the agent, even when controlling it from a phone. |
+| T3 Code | Both instances use the existing CLI and the same `~/.codex` home. Only **Codex Proxy** adds `-c model_provider=cliproxy` to its launch arguments. |
 | Transport | The client uses the Responses API at `/v1` with `supports_websockets = true`. The hub's Codex OAuth record also enables `websockets`. |
 | Routing | Stock round-robin with one-hour session affinity. One login means no alternate account for failover. |
 | Management | Management endpoints and the web dashboard are disabled. T3's optional **Add hub** feature displays usage and needs a management key. It does not route model requests. |
 
 The hub is a dependency for every proxied thread. Keep direct Codex available during maintenance. Adding another login would require a separate decision about account use and [provider terms](https://openai.com/policies/terms-of-use/). Centralizing logins offers no guarantee against suspension.
+
+## Keep tools available on both routes
+
+Configure the machine running the agent, even when controlling it from a phone.
+
+1. Declare `[model_providers.cliproxy]` in the normal Codex configuration. Set the hub URL, Responses transport and WebSocket support. Use `requires_openai_auth = false` and a local `auth.command` that supplies only the hub access key. Keep the global provider selection unchanged.
+2. In T3, point both instances at the normal Codex home. Set the launch argument above only on the proxy instance. Selecting a separate, empty home can leave model requests working while hiding personal skills and MCP tools.
+3. Start a fresh agent session. Compare `skills/list` after plugin discovery and `mcpServerStatus/list` for the two instances on that machine. Compare enabled skill paths, tool names and authentication states. A model reply alone does not verify tool access.
 
 ## Check the connection
 
@@ -36,7 +44,7 @@ Expect `active`, `enabled`, and **401**. The last check confirms anonymous acces
 On the client, start a new **Codex Proxy** thread and ask for a one-word reply. To isolate the CLI from T3, run the following in an empty directory. This sends a small request against the subscription.
 
 ```sh
-CODEX_HOME="$HOME/.codex-hub" codex exec --ephemeral --skip-git-repo-check \
+CODEX_HOME="$HOME/.codex" codex exec -c model_provider=cliproxy --ephemeral --skip-git-repo-check \
   --sandbox read-only -m gpt-6.3-astra 'Reply only PROXY_OK. Do not use tools.'
 ```
 
