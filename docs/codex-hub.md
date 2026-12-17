@@ -16,7 +16,7 @@ Theo runs one always-on machine that holds the provider logins. His other comput
 | Network | CLIProxyAPI binds to `127.0.0.1:8317`. Tailscale Serve provides private HTTPS to other devices. The local client uses loopback. |
 | T3 Code | Both instances use the existing CLI and the same `~/.codex` home. Only **Codex Proxy** adds `-c model_provider=cliproxy` to its launch arguments. |
 | Transport | The client uses the Responses API at `/v1` with `supports_websockets = true`. The hub's Codex OAuth record also enables `websockets`. |
-| Routing | Stock round-robin with one-hour session affinity. One login means no alternate account for failover. |
+| Routing | Stock round-robin with one-hour session affinity. One login means no alternate account for failover, so `routing.cooldown.disable-cooling` is `true`. With cooling on, a 429 makes the hub refuse every request locally until the reported reset time, even after a usage limit reset. |
 | Management | Management endpoints and the web dashboard are disabled. T3's optional **Add hub** feature displays usage and needs a management key. It does not route model requests. |
 
 The hub is a dependency for every proxied thread. Keep direct Codex available during maintenance. Adding another login would require a separate decision about account use and [provider terms](https://openai.com/policies/terms-of-use/). Centralizing logins offers no guarantee against suspension.
@@ -54,5 +54,6 @@ CODEX_HOME="$HOME/.codex" codex exec -c model_provider=cliproxy --ephemeral --sk
 | Configured client gets a 401 | Check the selected Codex home and proxy key first. If the upstream grant failed, follow [Codex refresh recovery](codex-refresh-recovery.md). |
 | CLI works but T3 lacks the model | Check the T3 environment, provider instance and home path. Refresh provider discovery after the hub is ready. |
 | Quota exhausted | Check the direct provider's usage meter. Switching routes to the same account does not restore quota. |
+| Proxy threads get 429 but direct Codex works | A hub error with code `model_cooldown` means the hub is replaying a stale reset time. Set `disable-cooling: true` under `routing.cooldown` and restart the service. Cooldown state is in memory unless `save-cooldown-status` is on. |
 
 Keep keys, OAuth records and live configuration outside Git. The original machines have local service paths and deployment notes in `docs/local/deployment.md`. For current T3 behavior see [Codex providers](https://t3.codes/docs/providers-codex) and [usage and limits](https://t3.codes/docs/usage).
