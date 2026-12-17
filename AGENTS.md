@@ -7,7 +7,9 @@ Go 1.26+ proxy server providing OpenAI/Gemini/Claude/Codex compatible APIs with 
 - The working repository is https://github.com/johnislarry/CLIProxyAPI (`origin`). Use https://github.com/router-for-me/CLIProxyAPI (`upstream`) for syncing and comparison.
 - For every completed repository change, run the relevant checks, commit the task files on a topic branch, push to the fork, and open or update a pull request against the fork's `main` without waiting for a separate request. Reuse the task PR for follow-up fixes. Read-only investigations need no PR.
 - Explicitly target the fork when creating a PR, for example `gh pr create --repo johnislarry/CLIProxyAPI --base main --head "$(git branch --show-current)"`. Preserve hooks and exclude unrelated edits, build outputs, and local configuration.
-- Report the PR link, local results, and checks on the latest commit. Merge only with explicit approval after applicable checks pass. Get explicit approval before sending changes upstream.
+- Report the PR link, local results, and checks on the latest commit. Get explicit approval before sending changes upstream.
+- Squash-merge low-risk fork PRs without waiting for approval once local checks and any configured checks pass on the latest commit. Low risk means the PR changes only documentation, comments, `AGENTS.md`, or tests, with no runtime code, build, dependency, or configuration changes. Merge with `gh pr merge <n> --repo johnislarry/CLIProxyAPI --squash --match-head-commit <full-sha>`, then delete the remote branch. Say in the reply that it was auto-merged.
+- Merge every other PR only with explicit approval after applicable checks pass. This includes runtime code, deployments to the hub, and live configuration changes.
 - Keep credentials, OAuth files, private hostnames, and live proxy logs out of commits and PRs. Use synthetic credentials in tests.
 
 ## Commands
